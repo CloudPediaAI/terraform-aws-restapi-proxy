@@ -10,6 +10,16 @@ variable "http_endpoint" {
   default     = null
 }
 
+variable "api_endpoints" {
+  type = map(object({
+    method           = string
+    integration_type = string
+    lambda_name      = string
+    http_url         = string
+  }))
+  description = "List of API endpoints and Lambda functions (Endpoints as Map(Object('Entity Name'={method='HTTP Method (ANY/GET/POST/PUT/DELETE)', lambda_name='Name of Lambda Function', http_url='HTTP URL of the backend service', integration_type='Integration Type (LAMBDA/HTTP_PROXY)'}))"
+}
+
 variable "logging_level" {
   description = "Logging level for the API Gateway"
   type        = string
@@ -50,14 +60,14 @@ variable "tags" {
 
 variable "need_logging" {
   description = "API Logging will be ENABLED if true"
-  type = bool
-  default = false
+  type        = bool
+  default     = false
 }
 
 variable "cloudwatch_role_arn" {
   description = "ARN of the CloudWatch role for API Gateway logging"
-  type = string
-  default = null
+  type        = string
+  default     = null
   validation {
     condition     = !(var.need_logging) || (var.need_logging && var.cloudwatch_role_arn != null)
     error_message = "cloudwatch_role_arn must be provided if need_logging is set to true."
