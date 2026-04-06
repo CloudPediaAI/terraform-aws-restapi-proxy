@@ -147,6 +147,11 @@ locals {
   delete_methods = {
     for key, endpoint_info in local.all_endpoints : endpoint_info.endpoint_path => endpoint_info if(endpoint_info != null && endpoint_info.method == "DELETE")
   }
+
+  unique_lambdas = distinct([
+    for endpoint in local.all_endpoints : endpoint.lambda_name
+    if endpoint.lambda_name != null && endpoint.lambda_name != ""
+  ])
 }
 
 output "parent_endpoints" {
