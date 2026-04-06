@@ -9,17 +9,17 @@ resource "aws_api_gateway_resource" "parents" {
 
 # Create child resources
 resource "aws_api_gateway_resource" "children" {
-  for_each = var.api_endpoints
+  for_each = local.options_methods
 
   rest_api_id = aws_api_gateway_rest_api.root.id
-  path_part   = each.value.endpoint
-  parent_id   = aws_api_gateway_resource.parents[each.value.parent_endpoint].id
+  path_part   = each.value.endpoint_name
+  parent_id   = aws_api_gateway_resource.parents[each.value.parent_path].id
 }
 
 output "parents" {
   value = aws_api_gateway_resource.parents
 }
 
-output "children" {
-  value = aws_api_gateway_resource.children
-}
+# output "children" {
+#   value = aws_api_gateway_resource.children
+# }

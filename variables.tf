@@ -12,10 +12,12 @@ variable "http_endpoint" {
 
 variable "api_endpoints" {
   type = map(object({
-    method           = string
-    integration_type = string
-    lambda_name      = string
-    http_url         = string
+    parent_path      = optional(string)               # Optional parent path for nested resources
+    endpoint_name    = optional(string)               # Name of the endpoint (e.g., "users", "orders")
+    method           = optional(string, "ANY")        # HTTP method (ANY/GET/POST/PUT/DELETE), default is ANY
+    integration_type = optional(string, "HTTP_PROXY") # Integration type (LAMBDA/HTTP_PROXY)
+    lambda_name      = optional(string)               # Name of the Lambda function for LAMBDA integration
+    http_url         = optional(string)               # HTTP URL of the backend service for HTTP_PROXY integration
   }))
   description = "List of API endpoints and Lambda functions (Endpoints as Map(Object('Entity Name'={method='HTTP Method (ANY/GET/POST/PUT/DELETE)', lambda_name='Name of Lambda Function', http_url='HTTP URL of the backend service', integration_type='Integration Type (LAMBDA/HTTP_PROXY)'}))"
 }
