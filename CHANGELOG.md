@@ -5,6 +5,55 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-04-06
+
+### Added
+- New `api_endpoints` variable to define multiple API resources, methods, and integrations.
+- Lambda proxy integrations for method-specific routes (GET/POST/PUT/DELETE) via `lambda_name`.
+- Automatic CORS `OPTIONS` method generation per unique `endpoint_path`.
+- New Terraform files to separate responsibilities: `apig-resource.tf`, `apig-method.tf`, `apig-int.tf`, `apig-method-any.tf`, `apig-method-options.tf`.
+
+### Changed
+- **BREAKING**: The module no longer creates a single catch-all `{proxy+}` resource driven only by `http_endpoint`.
+- **BREAKING**: Proxy/Lambda behavior is now configured per entry in `api_endpoints`.
+- **BREAKING**: Several API Gateway resource names/addresses changed (for example, `aws_api_gateway_rest_api.restapi_proxy` -> `aws_api_gateway_rest_api.root`), which may cause Terraform to replace resources when upgrading.
+- `http_endpoint` is no longer referenced by the module (kept for now, but has no effect).
+
+### Migration Guide
+If you are upgrading from `v1.2.2`:
+
+1. Replace `http_endpoint`-only usage with explicit `api_endpoints` entries.
+2. For a catch-all HTTP proxy similar to `v1.x`, define an endpoint with `endpoint_name = "{proxy+}"` and `method = "ANY"`:
+
+   ```hcl
+   api_endpoints = {
+     proxy = {
+       parent_path   = "/"
+       endpoint_name = "{proxy+}"
+       method        = "ANY"
+       http_url      = "https://example.com"
+     }
+   }
+   ```
+
+3. For Lambda-backed routes, set `lambda_name` and the desired method:
+
+   ```hcl
+   api_endpoints = {
+     auth_create = {
+       parent_path   = "auth"
+       endpoint_name = "create"
+       method        = "POST"
+       lambda_name   = "create-auth-challenge"
+     }
+   }
+   ```
+
+## [1.2.2] - 2026-01-05
+
+### Changed
+- Updated API Gateway deployment redeployment trigger behavior to reduce stale deployments.
+
 ## [1.2.1] - 2026-01-05
 
 ### Added
