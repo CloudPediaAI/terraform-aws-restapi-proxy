@@ -44,25 +44,6 @@ resource "aws_route53_record" "restapi_proxy_root_validation" {
   type            = local.domain_validation.resource_record_type
 }
 
-# resource "aws_route53_record" "restapi_proxy_root_validation" {
-#   count = local.need_custom_domain ? 1 : 0
-
-#   for_each = {
-#     for dvo in aws_acm_certificate.restapi_proxy[0].domain_validation_options : dvo.domain_name => {
-#       name   = dvo.resource_record_name
-#       record = dvo.resource_record_value
-#       type   = dvo.resource_record_type
-#     }
-#   }
-
-#   allow_overwrite = true
-#   name            = each.value.name
-#   records         = [each.value.record]
-#   ttl             = 60
-#   type            = each.value.type
-#   zone_id         = var.hosted_zone_id
-# }
-
 resource "aws_acm_certificate_validation" "restapi_proxy" {
   count = local.need_custom_domain ? 1 : 0
 
@@ -87,7 +68,7 @@ resource "aws_api_gateway_domain_name" "restapi_proxy" {
 resource "aws_api_gateway_base_path_mapping" "restapi_proxy" {
   count = local.need_custom_domain ? 1 : 0
 
-  api_id      = aws_api_gateway_rest_api.restapi_proxy.id
+  api_id      = aws_api_gateway_rest_api.root.id
   stage_name  = aws_api_gateway_stage.restapi_proxy.stage_name
   domain_name = aws_api_gateway_domain_name.restapi_proxy[0].domain_name
   base_path   = var.api_version
@@ -108,8 +89,3 @@ resource "aws_route53_record" "restapi_proxy" {
     zone_id                = aws_api_gateway_domain_name.restapi_proxy[0].cloudfront_zone_id
   }
 }
-
-# Output the custom domain URL
-# output "api_custom_domain" {
-#   value = "https://${aws_api_gateway_domain_name.restapi_proxy.domain_name}"
-# }
