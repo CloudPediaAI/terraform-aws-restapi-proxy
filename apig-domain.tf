@@ -89,8 +89,3 @@ resource "aws_route53_record" "restapi_proxy" {
     zone_id                = aws_api_gateway_domain_name.restapi_proxy[0].cloudfront_zone_id
   }
 }
-
-# Output the custom domain URL
-# output "api_custom_domain" {
-#   value = "https://${aws_api_gateway_domain_name.restapi_proxy[0].domain_name}"
-# }

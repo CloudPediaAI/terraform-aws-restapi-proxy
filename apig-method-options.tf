@@ -55,8 +55,6 @@ resource "aws_api_gateway_integration_response" "options" {
   }
 }
 
-
-
 # output "options_methods" {
 #   value = local.options_methods
 # }

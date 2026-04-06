@@ -90,7 +90,7 @@ locals {
   ])
 
   all_parent_endpoints = {
-    for key, endpoint_info in local.all_endpoints : endpoint_info.id => endpoint_info if(endpoint_info != null && endpoint_info.parent_path != null && endpoint_info.parent_path != "")
+    for key, endpoint_info in local.all_endpoints : endpoint_info.id => endpoint_info if(endpoint_info != null && endpoint_info.parent_path != "/")
   }
   parent_endpoints = toset(distinct([for endpoint in values(local.all_parent_endpoints) : endpoint.parent_path]))
 
@@ -154,34 +154,34 @@ locals {
   ])
 }
 
-output "parent_endpoints" {
-  value = local.parent_endpoints
-}
+# output "parent_endpoints" {
+#   value = local.parent_endpoints
+# }
 
-output "child_endpoints" {
-  value = local.child_endpoints
-}
+# output "child_endpoints" {
+#   value = local.child_endpoints
+# }
 
-output "any_methods" {
-  value = local.any_methods
-}
+# output "any_methods" {
+#   value = local.any_methods
+# }
 
-output "get_methods" {
-  value = local.get_methods
-}
+# output "get_methods" {
+#   value = local.get_methods
+# }
 
-output "post_methods" {
-  value = local.post_methods
-}
+# output "post_methods" {
+#   value = local.post_methods
+# }
 
-output "put_methods" {
-  value = local.put_methods
-}
+# output "put_methods" {
+#   value = local.put_methods
+# }
 
-output "delete_methods" {
-  value = local.delete_methods
-}
+# output "delete_methods" {
+#   value = local.delete_methods
+# }
 
-output "options_methods" {
-  value = local.options_methods
-}
+# output "options_methods" {
+#   value = local.options_methods
+# }

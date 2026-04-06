@@ -4,15 +4,9 @@ variable "api_name" {
   default     = "rest-api-proxy"
 }
 
-variable "http_endpoint" {
-  description = "HTTP endpoint of the backend service"
-  type        = string
-  default     = null
-}
-
 variable "api_endpoints" {
   type = map(object({
-    parent_path      = optional(string)               # Optional parent path for nested resources
+    parent_path      = optional(string, "/")               # Optional parent path for nested resources
     endpoint_name    = optional(string)               # Name of the endpoint (e.g., "users", "orders")
     method           = optional(string, "ANY")        # HTTP method (ANY/GET/POST/PUT/DELETE), default is ANY
     integration_type = optional(string, "HTTP_PROXY") # Integration type (LAMBDA/HTTP_PROXY)
