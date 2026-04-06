@@ -79,6 +79,7 @@ locals {
         id               = "${value.endpoint_path}:${value.method}"
         parent_path      = value.parent_path
         endpoint_name    = value.endpoint_name
+        # endpoint_name    = (value.method == local.http_methods.ANY) ? "{proxy+}" : value.endpoint_name
         endpoint_path    = value.endpoint_path
         method           = value.method
         lambda_name      = value.lambda_name
@@ -94,7 +95,7 @@ locals {
   parent_endpoints = toset(distinct([for endpoint in values(local.all_parent_endpoints) : endpoint.parent_path]))
 
   all_child_endpoints = {
-    for key, endpoint_info in local.all_endpoints : endpoint_info.id => endpoint_info if(endpoint_info != null && endpoint_info.endpoint_name != null && endpoint_info.endpoint_name != "")
+    for key, endpoint_info in local.all_endpoints : endpoint_info.id => endpoint_info if(endpoint_info != null && endpoint_info.method != local.http_methods.ANY)
   }
   child_endpoints = toset(distinct([for endpoint in values(local.all_child_endpoints) : endpoint.endpoint_name]))
 
@@ -113,7 +114,7 @@ locals {
   options_methods_draft1 = flatten([
     for key, value in local.unique_endpoints : [
       {
-        id               = "${key}:OPTIONS"
+        id               = "${key}"
         parent_path      = value.parent_path
         endpoint_name    = value.endpoint_name
         endpoint_path    = key
@@ -128,23 +129,23 @@ locals {
   }
 
   any_methods = {
-    for key, endpoint_info in local.all_endpoints : endpoint_info.id => endpoint_info if(endpoint_info != null && (endpoint_info.method == "ANY" || endpoint_info.method == null || endpoint_info.method == ""))
+    for key, endpoint_info in local.all_endpoints : endpoint_info.endpoint_path => endpoint_info if(endpoint_info != null && (endpoint_info.method == "ANY" || endpoint_info.method == null || endpoint_info.method == ""))
   }
 
   get_methods = {
-    for key, endpoint_info in local.all_endpoints : endpoint_info.id => endpoint_info if(endpoint_info != null && endpoint_info.method == "GET")
+    for key, endpoint_info in local.all_endpoints : endpoint_info.endpoint_path => endpoint_info if(endpoint_info != null && endpoint_info.method == "GET")
   }
 
   post_methods = {
-    for key, endpoint_info in local.all_endpoints : endpoint_info.id => endpoint_info if(endpoint_info != null && endpoint_info.method == "POST")
+    for key, endpoint_info in local.all_endpoints : endpoint_info.endpoint_path => endpoint_info if(endpoint_info != null && endpoint_info.method == "POST")
   }
 
   put_methods = {
-    for key, endpoint_info in local.all_endpoints : endpoint_info.id => endpoint_info if(endpoint_info != null && endpoint_info.method == "PUT")
+    for key, endpoint_info in local.all_endpoints : endpoint_info.endpoint_path => endpoint_info if(endpoint_info != null && endpoint_info.method == "PUT")
   }
 
   delete_methods = {
-    for key, endpoint_info in local.all_endpoints : endpoint_info.id => endpoint_info if(endpoint_info != null && endpoint_info.method == "DELETE")
+    for key, endpoint_info in local.all_endpoints : endpoint_info.endpoint_path => endpoint_info if(endpoint_info != null && endpoint_info.method == "DELETE")
   }
 }
 

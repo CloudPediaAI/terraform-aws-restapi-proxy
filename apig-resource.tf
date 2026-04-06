@@ -16,10 +16,10 @@ resource "aws_api_gateway_resource" "children" {
   parent_id   = aws_api_gateway_resource.parents[each.value.parent_path].id
 }
 
-output "parents" {
+output "parents_resources" {
   value = aws_api_gateway_resource.parents
 }
 
-# output "children" {
-#   value = aws_api_gateway_resource.children
-# }
+output "children_resources" {
+  value = aws_api_gateway_resource.children
+}
