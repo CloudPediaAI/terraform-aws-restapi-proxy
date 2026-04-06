@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-04-06
+
+### Added
+- Support for Lambda proxy integrations per-endpoint via `api_endpoints` (AWS_PROXY integration) including automatic Lambda invoke permissions.
+- Per-endpoint HTTP methods (GET/POST/PUT/DELETE) generation.
+- Per-endpoint CORS preflight (OPTIONS) generation with configurable `cors_allowed_origins`.
+- Nested API resources creation (parent/child) based on configured endpoint paths.
+
+### Changed
+- **BREAKING**: Replaced single `http_endpoint` variable with `api_endpoints` map for defining endpoints, methods, and integrations.
+- Refactored API Gateway REST API resource name from `aws_api_gateway_rest_api.restapi_proxy` to `aws_api_gateway_rest_api.root`.
+- API Gateway custom domain base path mapping now points to `aws_api_gateway_rest_api.root`.
+- API deployment trigger logic now uses `var.api_version` and `timestamp()` rather than hashing specific resources.
+
+### Removed
+- Removed the monolithic `{proxy+}` catch-all resource and its single ANY/HTTP proxy integration in favor of per-endpoint resources.
+
 ## [1.2.1] - 2026-01-05
 
 ### Added
